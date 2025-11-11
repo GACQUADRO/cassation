@@ -18,7 +18,7 @@ Ce projet déploie un système qui synchronise automatiquement les dépôts d'un
       ```bash
       docker compose up -d web
       ```
-    *   Attendez 5-10 minutes, puis allez sur `http://localhost` et configurez le compte **`root`** mdp : **`User1234`**.
+    *   Attendez 5-10 minutes, puis allez sur `http://gitlab.test.com` et configurez le compte **`root`** mdp : **`User1234`**.
 
 2.  **Créer et ajouter le token :**
     *   Dans GitLab, allez dans **Profil > Preferences > Access Tokens** et créez un token avec les droits **`api`**. Copiez-le.
