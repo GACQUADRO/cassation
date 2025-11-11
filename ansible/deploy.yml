@@ -1,0 +1,38 @@
+---
+- name: Déployer et configurer le miroir GitLab
+  hosts: gitlab_server
+  become: yes
+  vars:
+    project_dir: "/srv/gitlab-mirror"
+
+  tasks:
+    - name: Installer les dépendances (Docker, etc.)
+      apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: yes
+
+    - name: Démarrer et activer le service Docker
+      service:
+        name: docker
+        state: started
+        enabled: yes
+      ignore_errors: yes
+
+    - name: Créer le répertoire du projet sur le serveur
+      file:
+        path: "{{ project_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Copier les fichiers du projet sur le serveur
+      copy:
+        src: ../
+        dest: "{{ project_dir }}/"
+
+    - name: Démarrer les conteneurs avec Docker Compose
+      community.docker.docker_compose_v2:
+        project_src: "{{ project_dir }}"
+        state: present 

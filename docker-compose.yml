@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  web:
+    image: 'gitlab/gitlab-ce:latest'
+    restart: always
+    hostname: 'gitlab.test.com'
+    environment:
+      GITLAB_ROOT_PASSWORD: "User1234" # Pour le test uniquement, à changer en production
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://gitlab.test.com'
+        gitlab_rails['gitlab_shell_ssh_port'] = 2224
+        nginx['listen_addresses'] = ['0.0.0.0']
+        gitlab_rails['gitlab_host'] = "gitlab.test.com"
+        gitlab_rails['import_sources'] = ['github', 'git']
+        gitlab_rails['allow_local_requests_from_web_hooks_and_services'] = true 
+        gitlab_rails['mirror_max_delay'] = 60
+    ports:
+      - '80:80'
+      - '443:443'
+      - '2224:22'
+    volumes:
+      - './config:/etc/gitlab'
+      - './logs:/var/log/gitlab'
+      - './data:/var/opt/gitlab'
+      - './mirror-scripts:/mirror-scripts'
+    shm_size: '256m'
+
+  mirror_cron:
+    image: 'debian:latest'
+    restart: always
+    depends_on:
+      - web
+    volumes:
+      - './mirror-scripts:/mirror-scripts'
+    command: >
+      /bin/bash -c "
+        apt update && apt install -y jq curl;
+        
+        while true; do
+          /mirror-scripts/sync_mirrors.sh;
+          sleep 300;
+        done
+      "

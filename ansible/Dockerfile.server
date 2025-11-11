@@ -1,0 +1,10 @@
+FROM ubuntu:22.04
+
+RUN apt-get update && apt-get install -y openssh-server python3 sudo python3-apt
+
+RUN useradd -m -s /bin/bash ansible
+RUN echo "ansible:ansible" | chpasswd
+RUN echo "ansible ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+RUN mkdir /var/run/sshd
+CMD ["/usr/sbin/sshd", "-D"]
